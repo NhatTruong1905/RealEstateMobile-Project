@@ -19,7 +19,7 @@ services:
     env_file: .env
     environment:
       PROPERTY_API_URL: ${PROPERTY_API_CONTAINER_URL:-http://host.docker.internal:8080/api/internal/ai}
-    command: ["python", "-m", "rag.worker"]
+    command: ["python", "-m", "src.ingestion.worker"]
     restart: unless-stopped
   reranker:
     profiles: [rerank]

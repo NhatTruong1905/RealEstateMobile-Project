@@ -94,7 +94,7 @@ Chỉ cho service AI truy cập API nội bộ qua network policy/reverse proxy;
 Sau khi điền `.env`, chạy từ môi trường Python phù hợp:
 
 ```powershell
-python -m rag.broker check
+python -m src.ingestion.broker check
 ```
 
 Lệnh này kết nối thật và **khai báo topology** trên vhost được chọn, rồi in số message ready, không in URL/password. Nếu dùng venv Windows bị chặn gRPC, dùng WSL hoặc lệnh profile `app` ở mục 6. Sau khi check thành công và migration backend sẵn sàng mới bật `PROPERTY_INDEX_ENABLED=true`, rồi chạy worker.
@@ -106,7 +106,7 @@ Topology v1:
 - Retry exchange/queue `ai.property.index.retry.v1`, TTL mặc định 30 giây, quay về main queue. Quorum retry dùng at-least-once dead-lettering và reject-publish khi đầy.
 - DLQ exchange/queue `ai.property.index.dlq.v1`; lỗi vĩnh viễn hoặc hết `RABBITMQ_MAX_RETRIES` vào DLQ.
 - Worker republish retry/DLQ với confirms + mandatory, chỉ ACK bản gốc sau bàn giao thành công. Không có bảo đảm exactly-once end-to-end.
-- Lệnh kiểm tra broker: `python -m rag.broker check`. Sau khi sửa nguyên nhân lỗi, redrive có giới hạn bằng `python -m rag.broker redrive --limit 10`; event sai schema được giữ trong DLQ để sửa, không tự bỏ qua.
+- Lệnh kiểm tra broker: `python -m src.ingestion.broker check`. Sau khi sửa nguyên nhân lỗi, redrive có giới hạn bằng `python -m src.ingestion.broker redrive --limit 10`; event sai schema được giữ trong DLQ để sửa, không tự bỏ qua.
 - Không tự replay lịch sử sau ACK. Rebuild từ backend snapshot/reconcile. Muốn redrive DLQ: sửa nguyên nhân, republish có confirms và route đúng, giữ eventId/version, reset header `x-index-retries`, chỉ ACK DLQ sau publish thành công. Không purge DLQ để coi lỗi đã xử lý.
 
 Instance/gói cloud một node không có khả năng chịu mất máy như cụm quorum nhiều node; cloud không tự đồng nghĩa với HA. Đổi queue type/TTL cần kế hoạch migration topology, không sửa tùy tiện trên queue đang có dữ liệu.
@@ -132,7 +132,7 @@ vLLM chạy Linux; không cài vLLM vào `.venv` Windows. Image vLLM 0.21.0 đã
 Kiểm tra endpoint thật (không gọi Gemini):
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.dev rerank-check
+.\.venv\Scripts\python.exe -m src.cli.dev rerank-check
 ```
 
 Chỉ sau khi thành công mới bật `RERANK_ENABLED=true`. Client gọi `/v1/rerank`, gửi model `Qwen/Qwen3-Reranker-0.6B` và Bearer `RERANK_API_KEY`; kiểm tra index/score và fallback về candidates đã lọc khi timeout/503/response lỗi. Smoke chỉ xác minh serving, không chứng minh chất lượng; chạy bộ đánh giá tiếng Việt trước quyết định production.
@@ -146,9 +146,9 @@ Từ `real-estate-ai/`, cài `requirements.txt` trong venv phù hợp. Nếu Win
 Các lệnh có `--allow-api-calls` gọi Gemini và có thể tính phí; chạy sau khi kiểm tra quota/ngân sách:
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.dev setup-check
-.\.venv\Scripts\python.exe -m rag.dev gemini-smoke --allow-api-calls
-.\.venv\Scripts\python.exe -m rag.dev sync-backend --allow-api-calls --limit 20 --after 0
+.\.venv\Scripts\python.exe -m src.cli.dev setup-check
+.\.venv\Scripts\python.exe -m src.cli.dev gemini-smoke --allow-api-calls
+.\.venv\Scripts\python.exe -m src.cli.dev sync-backend --allow-api-calls --limit 20 --after 0
 ```
 
 `setup-check` kiểm tra cấu hình và manifest PostgreSQL. `gemini-smoke` kiểm tra kích thước vector, LLM, structured output và stream rồi ghi `embedding-smoke.json`. `sync-backend` tạo collection và manifest phù hợp, đồng bộ một trang. Dùng `next_after` để tiếp tục. Nếu có lỗi, sửa lỗi rồi chạy lại từ cursor trả về.
@@ -156,13 +156,13 @@ Các lệnh có `--allow-api-calls` gọi Gemini và có thể tính phí; chạ
 Khởi động worker sau smoke, trước hoặc trong lúc snapshot để queue giữ các thay đổi:
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.worker
+.\.venv\Scripts\python.exe -m src.ingestion.worker
 ```
 
 Worker/sync có thể tạo embedding tính phí. Nguồn phải là `INDEX_SOURCE_PROVIDER=backend` và collection không có `_mock`. API startup không tự embed toàn bộ. Sau khi sync ban đầu:
 
 ```powershell
-.\.venv\Scripts\python.exe -m rag.dev qdrant-check
+.\.venv\Scripts\python.exe -m src.cli.dev qdrant-check
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -176,15 +176,15 @@ Sau khi Docker Engine ổn định, có thể dùng profile `app` thay `.venv` W
 
 ```powershell
 docker compose --profile app build worker api
-.\.venv\Scripts\python.exe -m rag.dev gemini-smoke --allow-api-calls
-.\.venv\Scripts\python.exe -m rag.dev sync-backend --allow-api-calls --limit 20 --after 0
+.\.venv\Scripts\python.exe -m src.cli.dev gemini-smoke --allow-api-calls
+.\.venv\Scripts\python.exe -m src.cli.dev sync-backend --allow-api-calls --limit 20 --after 0
 docker compose --profile app up -d worker
 # Lặp sync-backend theo next_after đến trang rỗng, rồi:
 docker compose --profile app up -d api
-docker compose --profile app run --rm worker python -m rag.broker check
+docker compose --profile app run --rm worker python -m src.ingestion.broker check
 ```
 
-Kiểm tra broker bằng `docker compose --profile app run --rm worker python -m rag.broker check` trước khi gọi Gemini. API và worker nhận cấu hình từ `.env` lúc chạy và dùng cùng trạng thái trên PostgreSQL.
+Kiểm tra broker bằng `docker compose --profile app run --rm worker python -m src.ingestion.broker check` trước khi gọi Gemini. API và worker nhận cấu hình từ `.env` lúc chạy và dùng cùng trạng thái trên PostgreSQL.
 
 ## 7. Chuyển production
 
@@ -218,10 +218,10 @@ Ví dụ dùng `.example` là placeholder, không phải endpoint thật. Không
 - Response: `{results: [{index, relevance_score}, ...]}` với `index` là số nguyên duy nhất, trỏ đúng thứ tự documents đầu vào, score là số hữu hạn. Số kết quả phải bằng `min(top_n, số documents)`.
 - Schema/path/auth khác cần sửa adapter; không coi việc đổi API key là đủ để tương thích.
 
-3. Chạy `python -m rag.dev rerank-check` bằng venv/môi trường phù hợp, hoặc với Compose:
+3. Chạy `python -m src.cli.dev rerank-check` bằng venv/môi trường phù hợp, hoặc với Compose:
 
 ```powershell
-docker compose --profile app run --rm api python -m rag.dev rerank-check
+docker compose --profile app run --rm api python -m src.cli.dev rerank-check
 ```
 
 Lệnh gọi API rerank thật và có thể dùng quota/tính phí, dù `RERANK_ENABLED=false`; kiểm tra ngân sách trước khi chạy. Smoke xác minh serving/mapping, không chứng minh chất lượng. Cần đánh giá thêm với dữ liệu tiếng Việt đại diện và điều chỉnh timeout/candidate limit theo latency/quota.

@@ -7,10 +7,10 @@ from datetime import datetime
 import httpx
 import pika
 from dotenv import load_dotenv
-from rag.config import Settings
-from rag.messaging import BrokerSettings, EXCHANGE, QUEUE, RETRY, DLQ, declare_topology
-from rag.providers import create_embedding
-from rag.qdrant_store import QdrantParentStore
+from src.config import Settings
+from src.ingestion.messaging import BrokerSettings, EXCHANGE, QUEUE, RETRY, DLQ, declare_topology
+from src.embeddings.embedder import create_embedding
+from src.vectordb.vector_store import QdrantParentStore
 
 log = logging.getLogger(__name__)
 

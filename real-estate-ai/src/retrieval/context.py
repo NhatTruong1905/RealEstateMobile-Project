@@ -1,7 +1,7 @@
 import logging
 import time
-from rag.filters import is_pure_greeting
-from rag.ranking import fuse_lexical_candidates
+from src.retrieval.filters import is_pure_greeting
+from src.retrieval.ranking import fuse_lexical_candidates
 
 log = logging.getLogger(__name__)
 

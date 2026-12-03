@@ -1,0 +1,14 @@
+# Non-secret defaults. Environment variables / .env take precedence.
+# Keep API keys, tokens and database credentials in .env.
+LLM_PROVIDER: gemini
+GEMINI_EMBEDDING_MODEL: models/gemini-embedding-001
+VECTOR_STORE_PROVIDER: qdrant
+QDRANT_COLLECTION: realestate_gemini_dev_v1
+INDEX_SOURCE_PROVIDER: backend
+CHUNK_SIZE: 450
+CHUNK_OVERLAP: 50
+RERANK_ENABLED: false
+RERANK_CANDIDATE_LIMIT: 20
+RERANK_TOP_N: 5
+CONTEXT_MAX_CHARS: 16000
+LLM_MAX_OUTPUT_TOKENS: 2048

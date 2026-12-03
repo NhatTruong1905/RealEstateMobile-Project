@@ -1,4 +1,4 @@
-from rag.qdrant_store import QdrantParentStore
+from src.vectordb.vector_store import QdrantParentStore
 
 
 def create_retriever(settings, embedding, store_factory=QdrantParentStore):

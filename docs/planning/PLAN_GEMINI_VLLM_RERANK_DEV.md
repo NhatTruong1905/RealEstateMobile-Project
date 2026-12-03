@@ -37,7 +37,7 @@ Worker có retry TTL, DLQ, redrive, version/tombstone và snapshot/reconcile. Kh
 - Model: `Qwen/Qwen3-Reranker-0.6B`, lưu ở `real-estate-ai/models/Qwen3-Reranker-0.6B/`, weights bị Git bỏ qua.
 - vLLM chạy Linux/WSL2 hoặc service `reranker` trong profile Compose `rerank`; không cài vLLM vào venv API Windows.
 - Compose dùng pooling runner, classifier yes/no và `deploy/qwen3_reranker.jinja`. API/worker có profile `app` riêng.
-- `RERANK_API_KEY` ở dev là secret bảo vệ vLLM, không phải Hugging Face token. Chỉ bật `RERANK_ENABLED=true` sau `python -m rag.dev rerank-check` thành công.
+- `RERANK_API_KEY` ở dev là secret bảo vệ vLLM, không phải Hugging Face token. Chỉ bật `RERANK_ENABLED=true` sau `python -m src.cli.dev rerank-check` thành công.
 - Serving chưa được nghiệm thu: driver 560.94 chưa đáp ứng image CUDA 13 đã chọn; Docker từng thiếu dung lượng ổ C. Xử lý driver/disk trước khi thử lại, xem hướng dẫn chính và trạng thái triển khai.
 
 ## 4. Chuyển sang API rerank sau này
@@ -58,7 +58,7 @@ RERANK_CONTAINER_BASE_URL=https://api.provider.example/v1
 
 3. Client hiện tự thêm `/rerank` nếu base URL kết thúc bằng `/v1`, hoặc thêm `/v1/rerank` nếu chưa có `/v1`. Không điền cả đường dẫn `/v1/rerank` vào base URL.
 4. Contract hiện có: Bearer auth; POST body gồm `model`, `query`, `documents`, `top_n`; response có `results` chứa `index` và `relevance_score`. Index phải duy nhất, trỏ về candidates gốc; score là số hữu hạn; số kết quả bằng `min(top_n, số candidates)`. Provider khác contract cần sửa adapter `rag/reranker.py`, không chỉ đổi key.
-5. Chạy `python -m rag.dev rerank-check` để gọi provider thật; lệnh có thể tính phí/quota. Chỉ bật rerank sau kiểm tra thành công và đánh giá chất lượng/độ trễ. Khởi động lại API để nạp cấu hình mới.
+5. Chạy `python -m src.cli.dev rerank-check` để gọi provider thật; lệnh có thể tính phí/quota. Chỉ bật rerank sau kiểm tra thành công và đánh giá chất lượng/độ trễ. Khởi động lại API để nạp cấu hình mới.
 
 Chi tiết từng bước và dọn tài nguyên local: [mục 7 của hướng dẫn service](../../real-estate-ai/docs/SETUP_FULL_STACK.md#7-chuyển-production).
 

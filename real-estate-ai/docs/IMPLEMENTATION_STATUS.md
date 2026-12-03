@@ -47,13 +47,13 @@ Nguồn hạ tầng: [NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/
 Từ `real-estate-ai/`, sau khi điền `.env` và Docker hoạt động:
 
 ```powershell
-python -m rag.broker check
+python -m src.ingestion.broker check
 docker compose --profile rerank pull reranker
 docker compose --profile rerank up -d reranker
-python -m rag.dev rerank-check
+python -m src.cli.dev rerank-check
 ```
 
-Các kết quả kiểm thử nêu trên là bằng chứng lịch sử trước khi gỡ thư mục `tests/` theo yêu cầu người dùng. Repo hiện không còn suite test AI để chạy lại bằng pytest. Kiểm tra kết nối thật vẫn dùng các lệnh `python -m rag.dev ...` và `python -m rag.broker check` trong mã runtime, theo mục 6 hướng dẫn chính.
+Các kết quả kiểm thử nêu trên là bằng chứng lịch sử trước khi gỡ thư mục `tests/` theo yêu cầu người dùng. Repo hiện không còn suite test AI để chạy lại bằng pytest. Kiểm tra kết nối thật vẫn dùng các lệnh `python -m src.cli.dev ...` và `python -m src.ingestion.broker check` trong mã runtime, theo mục 6 hướng dẫn chính.
 
 Các kết quả trong mục này mô tả lần kiểm tra trước khi chuyển trạng thái chỉ mục sang PostgreSQL.
 
@@ -94,3 +94,23 @@ Dependency Python đã được gom vào duy nhất `requirements.txt`, gồm c�
 Đã rút `.env` và template về 19 biến chính cho Gemini, Qdrant Cloud, nguồn backend, rerank 0.6B local và RabbitMQ Cloud. Bỏ biến gateway `AI_*`, `INDEX_SOURCE_JSON` của profile mock và các tuning đang bằng mặc định; giữ các credential đang dùng, tạo secret nội bộ nếu thiếu. Không xoay key đã có hoặc in giá trị secret ra log. Các override tùy chọn vẫn được mã hỗ trợ khi cần thêm sau.
 
 Qdrant localhost/collection mock đã được đổi sang cấu hình Cloud/dữ liệu backend với state riêng; dữ liệu index cũ không bị xóa. Rerank và publisher vẫn tắt đến khi nghiệm thu dịch vụ thật. Còn cần người dùng điền `GEMINI_LLM_MODEL`, `QDRANT_URL`, `QDRANT_API_KEY`, `RABBITMQ_URL`. Đọc cấu hình offline và Compose config đã kiểm tra hợp lệ; không gọi API/broker/Cloud trong lần dọn này. `.env` thật vẫn bị Git bỏ qua.
+
+
+## Tổ chức lại package RAG (03/12/2026)
+
+Mã runtime đã chuyển từ `rag/` và `api/` sang `src/`, chia theo ingestion,
+chunking, embeddings, vectordb, retrieval, prompts, llm, api và utils. CLI nằm ở
+`src/cli/`; entry point HTTP vẫn là `main:app`. Compose và hướng dẫn chạy đã đổi
+sang các module mới. Xem cây thư mục và lệnh chạy trong [README](../README.md).
+
+Đã bổ sung lại `tests/test_app.py` cho lần tổ chức này; ghi nhận gỡ tests ở các
+mục trên là lịch sử. `config.yaml` chứa mặc định không bí mật; `.env` và biến môi
+trường tiếp tục được ưu tiên. Chunk mặc định vẫn là 450/50 để giữ embedding
+contract hiện có. Credential và dữ liệu chỉ mục không bị chỉnh sửa.
+
+Kiểm tra lần tổ chức này: `compileall` thành công. Chạy
+`python -m pytest --disable-plugin-autoload tests -q` được 6 passed, 3 failed.
+Ba lỗi import/API/chunking cùng do Windows Application Control chặn DLL
+`uuid_utils._uuid_utils` trong dependency hiện có. Chạy pytest mặc định còn gặp
+lỗi này qua plugin LangSmith tự nạp. Chưa xác nhận runtime đầy đủ hoặc tích hợp
+dịch vụ thật; cần chạy lại các test sau khi môi trường dependency được xử lý.

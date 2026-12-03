@@ -2,8 +2,8 @@ from contextlib import asynccontextmanager
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.routes import router as api_router
-from rag.pipeline import rag_service
+from src.api.routes import router as api_router
+from src.pipeline import rag_service
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

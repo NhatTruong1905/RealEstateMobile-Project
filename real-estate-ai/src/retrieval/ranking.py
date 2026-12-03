@@ -2,7 +2,7 @@ import re
 from collections import Counter
 from math import log
 
-from rag.criteria import normalize
+from src.retrieval.criteria import normalize
 
 
 def tokens(text):

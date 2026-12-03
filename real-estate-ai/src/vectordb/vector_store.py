@@ -1,21 +1,19 @@
-import hashlib
 import json
 import logging
 import uuid
 
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from src.chunking.chunker import create_chunker
+from src.utils.helpers import digest
 from qdrant_client import QdrantClient, models
 
-from rag.property_source import PropertySource, validate_record
-from rag.embedding_contract import embedding_contract
-from rag.index_state import IndexState
+from src.ingestion.loader import PropertySource, validate_record
+from src.embeddings.embedding_contract import embedding_contract
+from src.vectordb.index_state import IndexState
 
 log = logging.getLogger(__name__)
 
 
-def digest(value):
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 
@@ -29,7 +27,7 @@ class QdrantParentStore:
         self.client = client or QdrantClient(url=settings.qdrant_url,
                                             api_key=settings.qdrant_api_key or None, timeout=10)
         self.state = IndexState(settings)
-        self.splitter = RecursiveCharacterTextSplitter(chunk_size=450, chunk_overlap=50)
+        self.splitter = create_chunker(settings)
 
     def validate(self, contract=None, create=False):
         if create:

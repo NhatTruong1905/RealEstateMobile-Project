@@ -5,10 +5,11 @@ import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
-from rag.config import Settings
-from rag.providers import create_embedding, create_llm
-from rag.qdrant_store import QdrantParentStore
-from rag.embedding_contract import embedding_contract
+from src.config import Settings
+from src.embeddings.embedder import create_embedding
+from src.llm.llm_client import create_llm
+from src.vectordb.vector_store import QdrantParentStore
+from src.embeddings.embedding_contract import embedding_contract
 
 
 def main():
@@ -29,14 +30,14 @@ def main():
     try:
         settings = Settings.from_env()
         if args.command == "setup-check":
-            from rag.setup_check import check_setup
+            from src.cli.setup_check import check_setup
             result = check_setup(settings)
             print(json.dumps(result))
             return 0 if result["status"] == "configured_offline" else 1
         if args.command == "rerank-check":
             from dataclasses import replace
             from langchain_core.documents import Document
-            from rag.reranker import Reranker
+            from src.retrieval.reranker import Reranker
             reranker = Reranker(replace(settings, rerank_enabled=True, top_n=2))
             try:
                 docs = [Document(page_content="A house for sale in Ho Chi Minh City."),
@@ -56,7 +57,7 @@ def main():
                 raise ValueError("query/document dimensions differ")
             llm = create_llm(settings)
             llm.invoke("Trả lời đúng một từ: chào")
-            from api.schemas import RealEstateIntentSummary
+            from src.api.schemas import RealEstateIntentSummary
             llm.with_structured_output(RealEstateIntentSummary).invoke("Khách tìm căn hộ 2 phòng ngủ.")
             async def stream_check():
                 chunks = []

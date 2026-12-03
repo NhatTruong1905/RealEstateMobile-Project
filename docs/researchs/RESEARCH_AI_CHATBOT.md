@@ -476,7 +476,7 @@ Các đoạn Python dưới đây là mẫu độc lập, chưa có file script 
 Ví dụ chuẩn bị môi trường smoke riêng bằng PowerShell, không sửa requirements của app hiện tại. Các phiên bản được cài ở đây chỉ để thử kết nối; dependency lock tích hợp được tạo sau kiểm thử:
 
 ```powershell
-Set-Location 'D:/RealEstateMobile-Project/real-estate-ai'
+Set-Location 'D:/real-estate-platform/real-estate-ai'
 py -3.12 -m venv .venv-ai-smoke
 .\.venv-ai-smoke\Scripts\python.exe -m pip install openai httpx qdrant-client
 ```

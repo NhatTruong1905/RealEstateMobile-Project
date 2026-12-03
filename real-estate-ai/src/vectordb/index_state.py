@@ -14,7 +14,7 @@ def connect_postgres(dsn):
         raise ValueError("Invalid QDRANT_STATE_DATABASE_URL")
     ca_file = os.getenv("QDRANT_STATE_DATABASE_CA_FILE")
     if ca_file and not Path(ca_file).is_absolute():
-        ca_file = str(Path(__file__).resolve().parents[1] / ca_file)
+        ca_file = str(Path(__file__).resolve().parents[2] / ca_file)
     return pg8000.dbapi.connect(
         host=url.hostname,
         port=url.port or 5432,
