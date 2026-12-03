@@ -11,9 +11,9 @@ from threading import Lock
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
-from api.schemas import ChatRequest, ChatResponse
-from rag.config import positive
-from rag.pipeline import rag_service
+from src.api.schemas import ChatRequest, ChatResponse
+from src.config import positive
+from src.pipeline import rag_service
 
 log = logging.getLogger(__name__)
 UNAVAILABLE = "Dịch vụ tư vấn tạm thời không khả dụng."

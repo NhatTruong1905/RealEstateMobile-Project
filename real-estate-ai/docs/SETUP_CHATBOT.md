@@ -28,8 +28,8 @@ Bốn biến Gemini model, Qdrant URL/key và RabbitMQ URL ở trên vẫn là p
 
    ```powershell
    docker compose --profile app build worker api
-   docker compose --profile app run --rm worker python -m rag.dev setup-check
-   docker compose --profile app run --rm worker python -m rag.broker check
+   docker compose --profile app run --rm worker python -m src.cli.dev setup-check
+   docker compose --profile app run --rm worker python -m src.ingestion.broker check
    ```
 
    Với chỉ mục PostgreSQL mới, `setup-check` báo `needs_setup` cho đến khi chạy đồng bộ lần đầu.
@@ -37,14 +37,14 @@ Bốn biến Gemini model, Qdrant URL/key và RabbitMQ URL ở trên vẫn là p
 3. Khi migration và broker đã sẵn sàng, đặt `PROPERTY_INDEX_ENABLED=true` và khởi động lại Spring Boot. Kiểm tra Gemini và đồng bộ một trang nhỏ. Các lệnh có `--allow-api-calls` có thể dùng quota hoặc phát sinh phí.
 
    ```powershell
-   .\.venv\Scripts\python.exe -m rag.dev gemini-smoke --allow-api-calls
-   .\.venv\Scripts\python.exe -m rag.dev sync-backend --allow-api-calls --limit 20 --after 0
+   .\.venv\Scripts\python.exe -m src.cli.dev gemini-smoke --allow-api-calls
+   .\.venv\Scripts\python.exe -m src.cli.dev sync-backend --allow-api-calls --limit 20 --after 0
    ```
 
 4. Lặp `sync-backend` với giá trị `next_after` trả về cho đến khi hết dữ liệu. Nếu `failed > 0`, sửa lỗi rồi tiếp tục từ cursor được trả về để xử lý lại tin lỗi. Kiểm tra Qdrant và khởi động API cùng worker.
 
    ```powershell
-   docker compose --profile app run --rm worker python -m rag.dev qdrant-check
+   docker compose --profile app run --rm worker python -m src.cli.dev qdrant-check
    docker compose --profile app up -d worker api
    docker compose --profile app logs --tail 80 worker api
    ```

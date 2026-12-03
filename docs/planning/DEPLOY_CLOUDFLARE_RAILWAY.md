@@ -55,7 +55,7 @@ Tài liệu này chưa xác minh dashboard, DNS công khai, HTTPS, quyền truy 
 | Frontend React + Vite | Cloudflare Pages | `https://example.com` | `real_estate_frontend-web` |
 | API Spring Boot | Railway | `https://api.example.com` | `real-estate-backend` |
 | AI FastAPI | Railway, service riêng | `https://ai.example.com` | `real-estate-ai` |
-| Worker lập chỉ mục AI | Railway, service riêng nếu bật đồng bộ | Kết nối nội bộ | `real-estate-ai`, chạy `python -m rag.worker` |
+| Worker lập chỉ mục AI | Railway, service riêng nếu bật đồng bộ | Kết nối nội bộ | `real-estate-ai`, chạy `python -m src.ingestion.worker` |
 | Database nghiệp vụ | PostgreSQL, ưu tiên Supabase đang dùng nếu còn hoạt động | Endpoint database | Cấu hình backend production |
 | Ảnh và media | Cloudflare R2 theo cấu hình mã nguồn hiện tại | Public URL R2 hoặc domain media đang dùng | Cấu hình storage của backend |
 | Vector và trạng thái lập chỉ mục | Qdrant và PostgreSQL theo chế độ AI đang bật | Endpoint dịch vụ | Cấu hình AI |
@@ -101,7 +101,7 @@ Backend hiện đọc cổng từ `PORT`, mặc định 8080. CORS trong `ApiSec
 | Reranker | `RERANK_ENABLED` và cấu hình dịch vụ reranker nếu bật |
 
 3. `PROPERTY_API_URL` phải trỏ đến backend deploy, với đường dẫn `/api/internal/ai`. Đồng bộ shared token với backend theo cấu hình thực tế.
-4. Nếu dùng hàng đợi, triển khai RabbitMQ và worker với lệnh `python -m rag.worker`, đồng thời kiểm tra luồng backend phát sự kiện và worker cập nhật index.
+4. Nếu dùng hàng đợi, triển khai RabbitMQ và worker với lệnh `python -m src.ingestion.worker`, đồng thời kiểm tra luồng backend phát sự kiện và worker cập nhật index.
 5. Kiểm tra dữ liệu Qdrant và trạng thái index còn tồn tại sau redeploy. Nếu chế độ được chọn ghi dữ liệu vào filesystem, cấu hình persistent volume cho đường dẫn tương ứng.
 6. Reranker trong Compose local dùng vLLM và GPU. Nếu bật production, cần chuẩn bị endpoint có tài nguyên phù hợp. Nếu chọn tắt, đặt `RERANK_ENABLED=false` và kiểm tra chất lượng truy vấn ở chế độ đó.
 7. Thêm custom domain `ai.example.com`, cập nhật DNS theo Railway và kiểm tra chatbot streaming SSE qua HTTPS.

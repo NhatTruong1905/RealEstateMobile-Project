@@ -2,8 +2,8 @@ import argparse
 import json
 from dotenv import load_dotenv
 import pika
-from rag.messaging import BrokerSettings, EXCHANGE, QUEUE, RETRY, DLQ, declare_topology
-from rag.worker import parse_event
+from src.ingestion.messaging import BrokerSettings, EXCHANGE, QUEUE, RETRY, DLQ, declare_topology
+from src.ingestion.worker import parse_event
 
 
 def main():

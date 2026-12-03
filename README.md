@@ -21,6 +21,8 @@
 
 ## 📖 1. Giới Thiệu Dự Án
 
+Tên repository chung: **`real-estate-platform`**, bao gồm frontend web, ứng dụng mobile, backend và dịch vụ AI.
+
 Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, RabbitMQ và SSE v2 trên web. Xem [triển khai và benchmark chatbot](docs/frontend/CHATBOT_WEB_IMPROVEMENTS.md) và [bàn giao Flutter](docs/handoffs/CHATBOT_MOBILE_HANDOFF.md).
 
 **Hệ Thống Quản Lý Bất Động Sản Đa Nền Tảng Tích Hợp Tư Vấn Thông Minh** là giải pháp nền tảng công nghệ bất động sản toàn diện (**PropTech Platform**) hiện đại, kết nối trực tiếp giữa người có nhu cầu mua bán/thuê bất động sản và môi giới/chủ sở hữu. Hệ thống được xây dựng trên kiến trúc hướng dịch vụ (**Microservices / Modular Distributed Architecture**) gồm:
@@ -105,7 +107,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 ## 📁 5. Cấu trúc repository
 
 ```text
-RealEstateMobile-Project/
+real-estate-platform/
 ├── real_estate_frontend-web/      # Web Nhà Thật bằng React
 ├── real_estate_frontend-mobile/   # Ứng dụng di động bằng Flutter
 ├── real-estate-backend/           # REST API, WebSocket và trang quản trị
@@ -132,8 +134,8 @@ Backend và AI Service của dự án đã được deploy sẵn trên hạ tầ
 
 ```bash
 # 1. Clone repository về máy
-git clone https://github.com/NhatTruong1905/RealEstateMobile-Project.git
-cd RealEstateMobile-Project/real_estate_frontend
+git clone https://github.com/NhatTruong1905/real-estate-platform.git
+cd real-estate-platform/real_estate_frontend-mobile
 
 # 2. Cài đặt thư viện Flutter
 flutter pub get
@@ -168,7 +170,7 @@ flutter run --dart-define=ENV=prod
    ```sql
    CREATE DATABASE realestate_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
-3. Mở file [application.properties](file:///d:/RealEstateMobile-Project/real-estate-backend/src/main/resources/application.properties) trong `real-estate-backend/src/main/resources/` và điều chỉnh thông số cho khớp với tài khoản MySQL của bạn:
+3. Mở file [application.properties](real-estate-backend/src/main/resources/application.properties) trong `real-estate-backend/src/main/resources/` và điều chỉnh thông số cho khớp với tài khoản MySQL của bạn:
    ```properties
    spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
    spring.datasource.url=jdbc:mysql://localhost:3306/realestate_db
@@ -192,7 +194,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 
 1. Mở cửa sổ dòng lệnh tại thư mục backend:
    ```bash
-   cd RealEstateMobile-Project/real-estate-backend
+   cd real-estate-platform/real-estate-backend
    ```
 2. Kiểm tra file `src/main/resources/application-secret.properties`. File này đã được thiết lập sẵn các khóa bí mật mặc định phục vụ chạy thử:
    - Khóa ký JWT: `JWT_SECRET`
@@ -219,7 +221,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 
 1. Mở cửa sổ dòng lệnh mới tại thư mục AI:
    ```bash
-   cd RealEstateMobile-Project/real-estate-ai
+   cd real-estate-platform/real-estate-ai
    ```
 2. Tạo và kích hoạt môi trường ảo Python (**Virtual Environment**):
    - **Trên Windows**:
@@ -256,9 +258,9 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 #### 🔹 BƯỚC 4: Khởi Chạy Ứng Dụng Di Động (Flutter Frontend)
 
 ##### 1. Hiểu Về Cơ Chế Mạng Khi Chạy Local (`AppConfig.dart`)
-Tệp [AppConfig.dart](file:///d:/RealEstateMobile-Project/real_estate_frontend/lib/config/AppConfig.dart) được thiết lập tự động:
+Tệp [AppConfig.dart](real_estate_frontend-mobile/lib/config/AppConfig.dart) được thiết lập tự động:
 - **Khi chạy trên Android Emulator (Máy ảo Android Studio)**: Máy ảo sử dụng địa chỉ đặc biệt `10.0.2.2` để truy cập vào cổng `localhost` của máy tính. Vì vậy, mặc định `AppConfig.dart` trỏ sẵn đến `http://10.0.2.2:8080` (Spring Boot) và `http://10.0.2.2:8000` (FastAPI AI). **Bạn không cần chỉnh sửa bất kỳ dòng code nào khi chạy với Android Emulator!**
-- **Khi chạy trên Điện Thoại Thật (Cắm cáp USB hoặc Wi-Fi Debugging)**: Điện thoại thật không thể hiểu địa chỉ `10.0.2.2`. Bạn hãy mở [AppConfig.dart](file:///d:/RealEstateMobile-Project/real_estate_frontend/lib/config/AppConfig.dart) và sửa biến:
+- **Khi chạy trên Điện Thoại Thật (Cắm cáp USB hoặc Wi-Fi Debugging)**: Điện thoại thật không thể hiểu địa chỉ `10.0.2.2`. Bạn hãy mở [AppConfig.dart](real_estate_frontend-mobile/lib/config/AppConfig.dart) và sửa biến:
   ```dart
   // Thay 192.168.x.x bằng IP LAN của máy tính bạn (xem bằng lệnh ipconfig hoặc ifconfig)
   static const String _springBootLocalHost = '192.168.1.15:8080';
@@ -269,7 +271,7 @@ Tệp [AppConfig.dart](file:///d:/RealEstateMobile-Project/real_estate_frontend/
 ##### 2. Lệnh Khởi Chạy Ứng Dụng
 1. Mở cửa sổ dòng lệnh tại thư mục frontend:
    ```bash
-   cd RealEstateMobile-Project/real_estate_frontend
+   cd real-estate-platform/real_estate_frontend-mobile
    ```
 2. Kiểm tra danh sách thiết bị/máy ảo đang kết nối:
    ```bash
@@ -304,7 +306,7 @@ Tệp [AppConfig.dart](file:///d:/RealEstateMobile-Project/real_estate_frontend/
 | `.env` | `GOOGLE_API_KEY` | API Key của Google Gemini dùng để thực hiện suy luận RAG và sinh văn bản trả lời. |
 | `vector_database/` | `index.faiss`, `docstore.pkl` | Kho tri thức bất động sản đã được nhúng vector, nạp tự động khi ứng dụng khởi chạy. |
 
-### Frontend Configuration (`real_estate_frontend/lib/config/AppConfig.dart`)
+### Frontend Configuration (`real_estate_frontend-mobile/lib/config/AppConfig.dart`)
 | Chế độ | Biến cấu hình | Giá trị mặc định |
 | :--- | :--- | :--- |
 | **Dev Mode** (Local) | `springBootBaseUrl`<br>`springBootWsUrl`<br>`aiBaseUrl` | `http://10.0.2.2:8080/api`<br>`ws://10.0.2.2:8080/ws`<br>`http://10.0.2.2:8000/api` |
@@ -315,7 +317,7 @@ Tệp [AppConfig.dart](file:///d:/RealEstateMobile-Project/real_estate_frontend/
 ## 📦 8. Hướng Dẫn Đóng Gói & Phát Hành CH Play
 
 ### 1. Chuẩn Bị Keystore & File Cấu Hình Ký Số
-Tạo file `key.properties` tại đường dẫn `real_estate_frontend/android/key.properties` (file này đã được bảo vệ trong `.gitignore`):
+Tạo file `key.properties` tại đường dẫn `real_estate_frontend-mobile/android/key.properties` (file này đã được bảo vệ trong `.gitignore`):
 ```properties
 storePassword=your_keystore_password
 keyPassword=your_keystore_password
@@ -331,7 +333,7 @@ flutter pub get
 flutter build appbundle --release
 ```
 *Gói bundle sau khi hoàn tất nằm tại:*
-`real_estate_frontend/build/app/outputs/bundle/release/app-release.aab`
+`real_estate_frontend-mobile/build/app/outputs/bundle/release/app-release.aab`
 
 Tải tệp `.aab` này lên Google Play Console để phát hành cho người dùng.
 
@@ -345,7 +347,7 @@ Tải tệp `.aab` này lên Google Play Console để phát hành cho người 
 
 - Đảm bảo Backend Spring Boot đã được khởi chạy thành công tại cổng `8080`.
 - Trên máy ảo Android Emulator, địa chỉ `localhost` của máy host luôn là **`10.0.2.2`**, không dùng `localhost` hay `127.0.0.1`.
-- Kiểm tra [AndroidManifest.xml](file:///d:/RealEstateMobile-Project/real_estate_frontend/android/app/src/main/AndroidManifest.xml) đã có thuộc tính `android:usesCleartextTraffic="true"` (mặc định dự án đã cấu hình sẵn).
+- Kiểm tra [AndroidManifest.xml](real_estate_frontend-mobile/android/app/src/main/AndroidManifest.xml) đã có thuộc tính `android:usesCleartextTraffic="true"` (mặc định dự án đã cấu hình sẵn).
 </details>
 
 <details>
@@ -373,7 +375,7 @@ chmod +x ./mvnw
 
 - Máy tính và điện thoại cần kết nối chung một mạng Wi-Fi.
 - Mở Terminal trên máy tính, gõ `ipconfig` (Windows) hoặc `ifconfig` (Mac/Linux) để tìm địa chỉ IPv4 LAN (ví dụ `192.168.1.15`).
-- Mở `real_estate_frontend/lib/config/AppConfig.dart`, thay thế giá trị `10.0.2.2` bằng IP LAN đó.
+- Mở `real_estate_frontend-mobile/lib/config/AppConfig.dart`, thay thế giá trị `10.0.2.2` bằng IP LAN đó.
 </details>
 
 ---
@@ -389,7 +391,7 @@ chmod +x ./mvnw
 - **Tác giả**: [NhatTruong1905](https://github.com/NhatTruong1905)
 - **Đề tài**: Hệ Thống Quản Lý Bất Động Sản Đa Nền Tảng Tích Hợp Tư Vấn Thông Minh (Multi-Platform Real Estate Management System with Intelligent Assistant)
 - **Email**: [tn696199@gmail.com](mailto:tn696199@gmail.com)
-- **Repository**: [https://github.com/NhatTruong1905/RealEstateMobile-Project](https://github.com/NhatTruong1905/RealEstateMobile-Project)
+- **Repository**: [https://github.com/NhatTruong1905/real-estate-platform](https://github.com/NhatTruong1905/real-estate-platform)
 
 ---
 

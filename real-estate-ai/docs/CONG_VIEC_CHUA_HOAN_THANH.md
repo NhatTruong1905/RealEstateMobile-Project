@@ -37,7 +37,7 @@ Các module đã có trong mã không thay cho việc nghiệm thu các bước 
 
 - [ ] Xử lý driver phù hợp image CUDA 13 đã chọn và dung lượng lưu Docker; không tắt kiểm tra CUDA.
 - [ ] Xác nhận vLLM local lên được, template Qwen3 và endpoint `/v1/rerank` đúng.
-- [ ] Chạy `python -m rag.dev rerank-check`; chỉ bật `RERANK_ENABLED=true` sau thành công.
+- [ ] Chạy `python -m src.cli.dev rerank-check`; chỉ bật `RERANK_ENABLED=true` sau thành công.
 - [ ] Đo tài nguyên/latency và chất lượng với truy vấn tiếng Việt đại diện; fallback không phải bằng chứng model đã chạy.
 
 Model 0.6B đã tải; không cần tải 4B. Lần kiểm thử trước chưa chạy inference vì hạ tầng, xem trạng thái chi tiết trong tài liệu bàn giao.

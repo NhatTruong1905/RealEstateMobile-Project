@@ -214,3 +214,7 @@ models/*.gguf
 .venv-linux/
 .env.*
 !.env.example
+
+# Runtime log directory
+logs/*
+!logs/.gitkeep

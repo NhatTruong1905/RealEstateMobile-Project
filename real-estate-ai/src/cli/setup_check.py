@@ -1,5 +1,5 @@
-from rag.config import Settings
-from rag.index_state import IndexState
+from src.config import Settings
+from src.vectordb.index_state import IndexState
 
 
 def configured(value):
@@ -21,7 +21,7 @@ def check_setup(settings: Settings):
     add("qdrant_profile", settings.vector_provider == "qdrant", "Set VECTOR_STORE_PROVIDER=qdrant")
     add("backend_source", configured(settings.property_api_token), "Set PROPERTY_API_TOKEN and PROPERTY_API_URL")
     add("live_collection", not settings.collection.endswith("_mock"), "Use a non-mock collection for real properties")
-    from rag.messaging import BrokerSettings
+    from src.ingestion.messaging import BrokerSettings
     try:
         BrokerSettings.from_env()
         valid_broker = True
