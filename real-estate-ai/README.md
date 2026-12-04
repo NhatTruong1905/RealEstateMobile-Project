@@ -52,7 +52,6 @@ real-estate-ai/
 │       └── setup_check.py
 ├── tests/
 │   └── test_app.py
-├── logs/
 ├── deploy/
 ├── docs/
 ├── models/
@@ -81,7 +80,7 @@ API và CLI nạp `.env`. Biến môi trường được ưu tiên hơn `.env`, 
 đặt trong `.env`. `config.yaml` dùng tên biến môi trường cho mặc định không bí mật.
 Giữ chunk size 450 và overlap 50 để tương thích chỉ mục cũ. Đổi các thông số này
 cần tạo collection và trạng thái chỉ mục riêng theo embedding contract.
-Log hiện ghi ra console; `logs/` dành cho cấu hình ghi file của bộ chạy.
+Log hiện ghi ra console.
 
 ```powershell
 python -m src.ingestion.worker
