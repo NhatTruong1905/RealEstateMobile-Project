@@ -3,6 +3,10 @@
 # 🏡 HỆ THỐNG QUẢN LÝ BẤT ĐỘNG SẢN ĐA NỀN TẢNG TÍCH HỢP TƯ VẤN THÔNG MINH
 ### Nền Tảng Công Nghệ Bất Động Sản Toàn Diện Tích Hợp Trợ Lý Ảo AI & Chat Thời Gian Thực
 
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Live-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://nhtr.id.vn)
 [![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.5+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -39,7 +43,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 
 | Thành phần | Công nghệ chính | Trạng thái triển khai | Địa chỉ Live / Kênh phân phối |
 | :--- | :--- | :---: | :--- |
-| **Web App Nhà Thật** | React, TypeScript, Vite, React Router, Leaflet, SSE v2 | Đã tích hợp trong mã nguồn | [Frontend web](real_estate_frontend-web/) |
+| **Web App Nhà Thật** | React 19, TypeScript, Vite, React Router, Leaflet, SSE v2 | ✅ Đã phát hành | [nhtr.id.vn](https://nhtr.id.vn) (Cloudflare Pages) · [Mã nguồn](real_estate_frontend-web/) |
 | **Mobile App** | Flutter 3.24+, Dart, Material 3, Android App Bundle | ✅ Đã phát hành | Google Play Store (`com.ndnt.realestate`) |
 | **Core Backend** | Spring Boot 3.x, Java 21, Spring Security, JWT, JPA, WebSocket STOMP | ✅ Đang chạy 24/7 | Railway |
 | **AI RAG Service** | Python 3.10+, FastAPI, LangChain, FAISS Vector DB, Google Gemini LLM | ✅ Đang chạy 24/7 | Railway |
@@ -88,7 +92,7 @@ Tài liệu chatbot hiện hành ghi lại luồng Gemini, Qdrant, PostgreSQL, R
 - **Trợ lý AI trên trình duyệt**: Nhận câu trả lời từng phần qua SSE v2, hiển thị thẻ bất động sản và hỗ trợ câu hỏi nối tiếp như *“Cho tôi biết thêm về tin thứ hai”*. Người dùng có thể dừng phản hồi đang chạy.
 - **Phạm vi tích hợp**: Các màn hình khôi phục mật khẩu, tin nhắn và khách hàng quan tâm trên web đang chờ kết nối nghiệp vụ.
 
-[Chạy frontend web cục bộ](real_estate_frontend-web/README.md#chạy-local) · [Tích hợp và benchmark chatbot web](docs/frontend/CHATBOT_WEB_IMPROVEMENTS.md)
+[Truy cập Web Nhà Thật (nhtr.id.vn)](https://nhtr.id.vn) · [Chạy frontend web cục bộ](real_estate_frontend-web/README.md#chạy-local) · [Kế hoạch & bàn giao deploy](docs/planning/DEPLOY_CLOUDFLARE_RAILWAY.md) · [Tích hợp và benchmark chatbot web](docs/frontend/CHATBOT_WEB_IMPROVEMENTS.md)
 
 ### 4.3. Hệ Thống Dịch Vụ Lõi (Spring Boot)
 - **Kiến trúc phân tầng chuẩn mực**: Tách biệt rõ rệt `Controller`, `Service`, `Repository`, `Entity`, `DTO` và `Converter`.

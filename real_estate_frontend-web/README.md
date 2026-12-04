@@ -1,6 +1,12 @@
-# Nhà Việt — React frontend
+# Nhà Thật — React frontend
 
-Frontend web React + TypeScript cho hệ thống bất động sản Nhà Việt.
+Frontend web React + TypeScript cho hệ thống bất động sản Nhà Thật.
+
+## Triển khai production
+
+- **Địa chỉ live**: [https://nhtr.id.vn](https://nhtr.id.vn) (tự động redirect `301` từ `www.nhtr.id.vn` sang `nhtr.id.vn`).
+- **Hạ tầng**: Cloudflare Pages project `nha-that-web` (`https://nha-that-web.pages.dev`), kết nối Git tự động build từ nhánh `main` (`root: real_estate_frontend-web`, `command: npm run build`, `output: dist`, `NODE_VERSION=22`).
+- Chi tiết cấu hình biến môi trường, DNS và nhật ký bàn giao xem tại [DEPLOY_CLOUDFLARE_RAILWAY.md](../docs/planning/DEPLOY_CLOUDFLARE_RAILWAY.md).
 
 ## Chạy local
 
