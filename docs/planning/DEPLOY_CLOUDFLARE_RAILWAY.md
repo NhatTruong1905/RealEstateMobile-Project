@@ -4,7 +4,7 @@ Ngày lập kế hoạch 29/11/2026. Dự kiến bắt đầu thực hiện ngà
 
 Cập nhật hướng dẫn cho agent: 30/11/2026 (Asia/Saigon). Đây là tài liệu đầu vào để triển khai; các ô chưa đánh dấu là việc chưa có bằng chứng hoàn tất.
 
-Trạng thái hiện tại là kế hoạch chuẩn bị. Chưa thực hiện deploy hoặc xác minh các service production trong lượt lập tài liệu này. README ghi backend và AI đã chạy trên Railway, cần kiểm tra dashboard trước khi quyết định cập nhật service cũ hoặc tạo service mới.
+Trạng thái hiện tại (cập nhật 04/12/2026, Asia/Saigon): Đã triển khai **frontend web** lên Cloudflare Pages (`nha-that-web`, nhánh `main`) và gắn domain chính `https://nhtr.id.vn` (redirect 301 từ `www.nhtr.id.vn`). **Chưa kết nối Backend & AI production** vì 2 URL Railway cũ trong `AppConfig.dart` đang trả `HTTP 404 (Application not found)`; cần deploy/xác minh lại Backend & AI, đặt `VITE_API_BASE_URL` + `VITE_AI_BASE_URL` trên Pages rồi redeploy và nghiệm thu mục 7.
 
 ## 0. Agent bắt đầu từ đây
 
@@ -22,18 +22,18 @@ Trạng thái hiện tại là kế hoạch chuẩn bị. Chưa thực hiện de
 
 | Thông tin | Giá trị/trạng thái cần ghi |
 | --- | --- |
-| Domain web chính và domain redirect | Chưa chốt. Tài liệu email đang nhắc `nhtr.id.vn`; xác nhận domain dành cho web trước khi sử dụng |
-| Nơi đăng ký domain; nơi quản lý DNS; nameserver hiện tại | Chưa xác minh; ghi thêm trạng thái DNSSEC và bản sao DNS trước thay đổi |
-| Cloudflare account/zone; Pages project | Chưa xác minh; ưu tiên project hiện hữu nếu có |
-| Repository; production branch; commit SHA | Lấy từ Git và đối chiếu repo được kết nối trên dashboard |
-| Backend HTTPS base URL | Chưa xác minh; `VITE_API_BASE_URL` phải bao gồm `/api` |
-| AI HTTPS base URL | Chưa xác minh; `VITE_AI_BASE_URL` phải bao gồm `/api` |
-| Origin ảnh công khai | Chưa xác minh; tùy chọn cho preconnect, đối chiếu URL ảnh thật API trả về |
-| Node/npm dùng build | Ghi phiên bản cụ thể sau kiểm tra local và Cloudflare build log |
-| Origin dùng nghiệm thu | Domain chính và URL Pages cụ thể cần cho phép qua CORS |
-| Phạm vi chức năng | Web/API/AI/ảnh/email; đánh dấu realtime hoặc OAuth chỉ khi mã và luồng hiện hành hỗ trợ |
-| Bản production trước đó | Deployment ID/URL/commit và vị trí cấu hình để rollback; ghi “chưa có” nếu deploy lần đầu |
-| Quyền truy cập còn thiếu | Ghi tên dịch vụ và bước cần người dùng hỗ trợ, không ghi thông tin đăng nhập |
+| Domain web chính và domain redirect | Domain chính: `https://nhtr.id.vn`; redirect 301 giữ path/query từ `https://www.nhtr.id.vn` sang `https://nhtr.id.vn` |
+| Nơi đăng ký domain; nơi quản lý DNS; nameserver hiện tại | Quản lý DNS tại Cloudflare (zone `a162090f5be5cb0e9d04f1036f696038`, status `active`); NS `milan.ns.cloudflare.com`, `roxy.ns.cloudflare.com`; DNSSEC `disabled`. Bản sao DNS web cũ trước khi đổi: `A nhtr.id.vn -> 112.213.89.148` (proxied), `A www.nhtr.id.vn -> 112.213.89.148` (proxied); giữ nguyên toàn bộ bản ghi mail/Resend (`MX`, `TXT resend._domainkey`, `CNAME mail/rsend/send`) |
+| Cloudflare account/zone; Pages project | Account `1a395e9b0cd0fa78e99460108371a2dd`; Zone `nhtr.id.vn` (`a162090f5be5cb0e9d04f1036f696038`); Pages project `nha-that-web` (`90b7ec5b-7596-4e69-8969-92c2f48b8a6d`, `nha-that-web.pages.dev`) |
+| Repository; production branch; commit SHA | `NhatTruong1905/real-estate-platform`; branch `main`; commit `3a1d4958bc2019085d0557dabdd75eba5dbe0cbf` (Merge PR #38) |
+| Backend HTTPS base URL | Chưa có bản sống — URL cũ `https://realestatemobile-project-production.up.railway.app/api` trả `HTTP 404`; cần cập nhật `VITE_API_BASE_URL` (có `/api`) trên Pages sau khi Backend live |
+| AI HTTPS base URL | Chưa có bản sống — URL cũ `https://real-estate-ai-production-e985.up.railway.app/api` trả `HTTP 404`; cần cập nhật `VITE_AI_BASE_URL` (có `/api`) trên Pages và đặt `CHAT_CORS_ORIGINS=https://nhtr.id.vn` trên AI sau khi AI live |
+| Origin ảnh công khai | `https://pub-3a202c83324042f09a359ff8b934e8db.r2.dev` (R2 bucket `real-estate-media`, đã đặt vào `VITE_IMAGE_ORIGIN`) |
+| Node/npm dùng build | Local: Node `v24.21.0`, npm `11.19.0`. Cloudflare Pages build log: `nodejs@22.23.4`, `npm@10.9.9` (`NODE_VERSION=22`, build image v3) |
+| Origin dùng nghiệm thu | `https://nhtr.id.vn` (và `https://nha-that-web.pages.dev` nếu thử nghiệm trên Pages URL) |
+| Phạm vi chức năng | Đợt 1 (04/12/2026): chỉ deploy tĩnh frontend web + domain + HTTPS + redirect `www`. API/AI/ảnh/email/OAuth chờ Backend & AI live; WebSocket realtime chưa triển khai trên web |
+| Bản production trước đó | Chưa có (deploy lần đầu lên Cloudflare Pages); DNS rollback về `A nhtr.id.vn` và `A www.nhtr.id.vn -> 112.213.89.148` nếu cần |
+| Quyền truy cập còn thiếu | Đã có quyền Cloudflare API (MCP); chưa kết nối dashboard Railway để xem/deploy lại Backend & AI |
 
 ### 0.3. Những điểm đã đối chiếu trong mã nguồn
 
@@ -157,10 +157,10 @@ Mở địa chỉ preview được Vite in ra để kiểm tra, rồi dừng b�
 
 Các biến `VITE_*` được đưa vào bundle trình duyệt khi build và người dùng có thể đọc được. Chỉ đặt các giá trị public trong nhóm này. Sau mỗi lần thay đổi biến, build và deploy lại frontend để áp dụng.
 
-- [ ] Chạy `npm ci`, `npm run lint`, `npm run build` trong thư mục frontend để kiểm tra trước deploy.
-- [ ] Xác nhận Cloudflare build thành công và tạo URL `*.pages.dev`.
-- [ ] Nếu thử gọi API từ URL Pages trước khi gắn domain, bổ sung chính xác origin thử nghiệm vào cấu hình CORS của các dịch vụ cần thiết.
-- [ ] Kiểm tra truy cập trực tiếp và tải lại trang con của React Router.
+- [x] Chạy `npm run lint`, `npm run build` trong thư mục frontend để kiểm tra trước deploy (`npm clean-install` và `npm run build` chạy sạch trên Cloudflare Pages).
+- [x] Xác nhận Cloudflare build thành công và tạo URL `https://nha-that-web.pages.dev` (deployment `0119961c-0a2e-4ab6-8014-46e47adf402f`).
+- [ ] Nếu thử gọi API từ URL Pages trước khi gắn domain, bổ sung chính xác origin thử nghiệm vào cấu hình CORS của các dịch vụ cần thiết *(chờ Backend & AI live)*.
+- [ ] Kiểm tra truy cập trực tiếp và tải lại trang con của React Router trên trình duyệt *(đã xác minh HTTP 200 trả `index.html` cho `/` và `/properties` trên cả `nha-that-web.pages.dev` và `nhtr.id.vn`; cần kiểm tra render trình duyệt và dữ liệu sau khi nối Backend)*.
 
 Cloudflare Pages tự fallback về `index.html` cho SPA khi thiếu asset phù hợp và không có `404.html` cấp gốc. Kiểm tra thư mục output để bảo đảm hành vi này hoạt động với bản build thực tế.
 
@@ -228,16 +228,16 @@ Agent cập nhật bảng này hoặc đính kèm báo cáo có liên kết từ
 
 | Hạng mục | Kết quả/bằng chứng |
 | --- | --- |
-| Thời điểm (Asia/Saigon), người/agent thực hiện, phạm vi | Chưa thực hiện |
-| Repo, branch, commit SHA; thay đổi chưa commit nếu có | Chưa ghi nhận |
-| Pages project, deployment ID, URL `pages.dev`, domain chính | Chưa xác minh |
-| Backend/AI URL và phiên bản đang dùng | Chưa xác minh |
-| Phiên bản Node/npm; lint/build; liên kết build log | Chưa chạy trong lượt cập nhật tài liệu |
-| DNS, chứng chỉ, redirect và email sau chuyển DNS | Chưa kiểm tra |
-| Kết quả từng luồng mục 7; browser/thiết bị đã kiểm tra | Chưa kiểm tra |
-| Cấu hình public đã đổi; tên secret đã đổi (không ghi giá trị) | Chưa có thay đổi triển khai trong lượt này |
-| Deployment/DNS dùng rollback và kết quả kiểm tra sau rollback nếu có | Chưa xác minh |
-| Lỗi còn lại, chức năng chưa triển khai, bước cần người dùng | Ghi cụ thể trước khi kết thúc |
+| Thời điểm (Asia/Saigon), người/agent thực hiện, phạm vi | 04/12/2026 ~12:45 (Asia/Saigon), Antigravity agent theo yêu cầu người dùng; phạm vi: tạo Cloudflare Pages (Git integration), deploy frontend web trước, gắn `nhtr.id.vn` và redirect `www.nhtr.id.vn` |
+| Repo, branch, commit SHA; thay đổi chưa commit nếu có | `NhatTruong1905/real-estate-platform`, branch `main`, commit `3a1d4958bc2019085d0557dabdd75eba5dbe0cbf` |
+| Pages project, deployment ID, URL `pages.dev`, domain chính | Project `nha-that-web` (`90b7ec5b-7596-4e69-8969-92c2f48b8a6d`); deployment `0119961c-0a2e-4ab6-8014-46e47adf402f`; `https://nha-that-web.pages.dev` (alias deploy `https://0119961c.nha-that-web.pages.dev`); domain chính `https://nhtr.id.vn` |
+| Backend/AI URL và phiên bản đang dùng | Chưa kết nối — 2 URL cũ trong `AppConfig.dart` (`realestatemobile-project-production.up.railway.app`, `real-estate-ai-production-e985.up.railway.app`) trả `HTTP 404 (Application not found)` |
+| Phiên bản Node/npm; lint/build; liên kết build log | Local: Node `v24.21.0` / npm `11.19.0`, `npm run lint` 0 lỗi (1 cảnh báo `PostPropertyScreen.tsx:23`), `npm run build` thành công. Cloud: `nodejs@22.23.4` / `npm@10.9.9`, build 650ms, upload 4 file, trạng thái `deploy: success` |
+| DNS, chứng chỉ, redirect và email sau chuyển DNS | Đã thay `A nhtr.id.vn` & `A www.nhtr.id.vn` (`112.213.89.148`) bằng `CNAME -> nha-that-web.pages.dev` (proxied); thêm Dynamic Redirect Rule `301` từ `www.nhtr.id.vn` sang `https://nhtr.id.vn` (giữ path/query, đã test `curl.exe -I https://www.nhtr.id.vn/properties?page=2` trả `301 -> https://nhtr.id.vn/properties?page=2`). Custom domain `nhtr.id.vn` trên Pages đã **`active`** (`verification: active`, `validation: active`, SSL `full`); `http://nhtr.id.vn/` trả `301 -> https://nhtr.id.vn/`; `/`, `/properties`, JS/CSS/favicon đều trả `HTTP 200 OK`. Toàn bộ bản ghi email (`MX`, `TXT resend._domainkey`, `CNAME mail/rsend/send`) giữ nguyên |
+| Kết quả từng luồng mục 7; browser/thiết bị đã kiểm tra | Chưa kiểm tra trên trình duyệt thật do chưa gắn Backend/AI production; mới xác minh HTTP 200, HTML bundle và redirect 301 bằng `curl.exe` |
+| Cấu hình public đã đổi; tên secret đã đổi (không ghi giá trị) | Biến Pages (Production & Preview): `NODE_VERSION=22`, `VITE_IMAGE_ORIGIN=https://pub-3a202c83324042f09a359ff8b934e8db.r2.dev`. Chưa đặt `VITE_API_BASE_URL` và `VITE_AI_BASE_URL`. Không thêm/sửa secret |
+| Deployment/DNS dùng rollback và kết quả kiểm tra sau rollback nếu có | Deploy Pages lần đầu (chưa có deployment cũ). Rollback DNS nếu cần: khôi phục `A nhtr.id.vn -> 112.213.89.148` và `A www.nhtr.id.vn -> 112.213.89.148` (proxied) và tắt redirect rule `0df5df7edb2b4433b986c390308d856f` |
+| Lỗi còn lại, chức năng chưa triển khai, bước cần người dùng | 1) Deploy/xác minh Backend & AI trên Railway (lấy URL HTTPS sống hoặc gắn `api.nhtr.id.vn`, `ai.nhtr.id.vn`). 2) Đặt `VITE_API_BASE_URL` và `VITE_AI_BASE_URL` trên Cloudflare Pages rồi trigger redeploy. 3) Đặt `CHAT_CORS_ORIGINS=https://nhtr.id.vn` trên AI service (và rà soát CORS backend). 4) Mở `https://nhtr.id.vn` kiểm tra toàn bộ luồng mục 7 |
 
 ## 9. Tài liệu tham chiếu
 
