@@ -1,0 +1,4 @@
+interface:
+  display_name: Web to Mobile Handoff
+  short_description: Ghi nhận, rà soát và đồng bộ tài liệu bàn giao nghiệp vụ từ Web/Backend/AI sang Flutter Mobile.
+  default_prompt: Cập nhật hoặc đối chiếu tài liệu bàn giao nghiệp vụ Web sang Mobile tại docs/handoffs/WEB_TO_MOBILE_HANDOFF.md.
