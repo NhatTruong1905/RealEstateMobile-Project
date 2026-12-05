@@ -1,19 +1,26 @@
 ---
 trigger: always_on
-description: "Quy tắc áp dụng khi thiết kế hoặc chỉnh sửa giao diện frontend web/mobile."
+description: "Quy tắc bắt buộc khi thiết kế, chỉnh sửa hoặc refactor frontend web/mobile và chiến lược ưu tiên Web trước."
 ---
 
-# Quy tắc thiết kế frontend
+# Quy tắc phát triển Frontend & Chế độ Web-First
 
-Áp dụng khi thiết kế hoặc chỉnh sửa giao diện frontend web/mobile.
+Áp dụng cho `real_estate_frontend-web/` và `real_estate_frontend-mobile/`.
 
-- Không tự tạo thư mục test và không tự viết thêm unit test, trừ khi người dùng yêu cầu rõ ràng.
-- Kiểm tra thay đổi bằng build, lint và kiểm tra trực quan hoặc thao tác thực tế khi công cụ hỗ trợ.
+## 1. Chiến lược giai đoạn hiện tại: Web-First, Mobile-Deferred
+
+- Hiện dự án tập trung hoàn thiện và chuẩn hóa **`real_estate_frontend-web`** trước; phần **`real_estate_frontend-mobile` (Flutter)** sẽ triển khai/refactor ở giai đoạn sau dựa trên tài liệu bàn giao.
+- **Không tự ý sửa mã nguồn trong `real_estate_frontend-mobile/`** khi đang làm việc trên Web, Backend hoặc AI, trừ khi người dùng yêu cầu rõ ràng thực hiện cho Mobile.
+- Khi có bất kỳ thay đổi nào ở `real_estate_frontend-web/` (hoặc thay đổi API/hợp đồng dữ liệu ở `real-estate-backend/` và `real-estate-ai/` có tác động tới client), **bắt buộc** cập nhật tài liệu bàn giao theo quy tắc tại [web-to-mobile-handoff.md](web-to-mobile-handoff.md) trước khi kết thúc lượt trả lời.
+
+## 2. Quy tắc kiểm thử & Chất lượng mã Frontend
+
+- Không tự tạo thư mục test mới và không tự viết thêm unit test, trừ khi người dùng yêu cầu rõ ràng.
 - Không tự xóa hoặc sửa các test hiện có chỉ để áp dụng quy tắc này.
+- Kiểm chứng mọi thay đổi trên Web bằng lệnh `build`, `lint` (TypeScript/ESLint/Oxlint) và kiểm tra trực quan/thao tác thực tế trên trình duyệt khi công cụ hỗ trợ.
+- Chỉ ghi nhận một tính năng là **"Đã triển khai trên Web"** trong tài liệu bàn giao sau khi đã thay đổi mã thực tế và vượt qua bước kiểm tra `build`/`lint`.
 
-## Bàn giao từ web sang mobile
+## 3. Tổ chức mã nguồn khi phát triển mở rộng (Scale-Ready)
 
-- Trước khi kết thúc một lượt có thay đổi frontend web, cập nhật [bàn giao nghiệp vụ web sang mobile](../../docs/handoffs/WEB_TO_MOBILE_HANDOFF.md). Ghi cả thay đổi backend trong cùng lượt nếu ảnh hưởng đến cách web hoặc mobile thực hiện nghiệp vụ.
-- Ghi theo nghiệp vụ đã thay đổi, gồm ngày, màn hình hoặc luồng web, hành vi mới, quyền và trạng thái, hợp đồng API hoặc dữ liệu nếu có, các tệp liên quan, việc cần làm ở Flutter và kết quả kiểm tra. Với chỉnh sửa chỉ về bố cục hoặc trình bày, ghi ngắn gọn tác động và cho biết mobile có cần áp dụng hay không.
-- Cập nhật mục đã có nếu cùng nghiệp vụ. Có thể liên kết đến tài liệu chuyên biệt để tránh ghi trùng. Đánh dấu rõ phần đã làm, phần còn chờ và phần chưa kiểm tra; chỉ ghi nhận là đã triển khai khi có thay đổi trong mã.
-- Khi làm mobile, đọc tài liệu bàn giao và mục liên quan, đối chiếu với API và mã đang dùng, rồi cập nhật tình trạng mobile sau khi đã thực hiện và kiểm tra.
+- **Trên Web (`real_estate_frontend-web/src/`)**: Ưu tiên tách biệt hiển thị (UI) khỏi xử lý trạng thái/mạng (headless custom hooks & API adapters). Tuân thủ luồng phụ thuộc một chiều `app -> pages/screens -> features -> entities -> shared`; dữ liệu và component dùng chung giữa nhiều nghiệp vụ (như `Property`, `PropertyCard`, `Session`) đặt ở tầng dùng chung/`entities`, tránh để các `features` import chéo nhau.
+- **Khi đến giai đoạn làm Mobile (`real_estate_frontend-mobile/lib/`)**: Luôn đọc [WEB_TO_MOBILE_HANDOFF.md](../../docs/handoffs/WEB_TO_MOBILE_HANDOFF.md) trước khi sửa mã; không viết thêm logic mới vào `lib/mixin/api/` hay biến toàn cục (như `globalProperties`, `userFavoriteIds`), mà chuyển sang `ApiClient` tập trung + `Repository` + State Notifier/Controller.

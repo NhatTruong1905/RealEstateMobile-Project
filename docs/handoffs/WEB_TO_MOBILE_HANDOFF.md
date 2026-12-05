@@ -1,14 +1,18 @@
 # Bàn giao nghiệp vụ web sang mobile
 
-Agent làm web cập nhật tài liệu này sau mỗi lượt có chỉnh frontend. Agent làm Flutter đọc mục liên quan trước khi thực hiện nghiệp vụ tương ứng.
+> **Chế độ hiện tại**: Tập trung hoàn thiện `real_estate_frontend-web` trước (`Web-First, Mobile-Deferred`).
+> Agent làm Web/Backend/AI bắt buộc cập nhật tài liệu này (hoặc tệp `*_MOBILE_HANDOFF.md` chuyên biệt) sau mỗi lượt có ảnh hưởng tới client theo [.agents/rules/web-to-mobile-handoff.md](../../.agents/rules/web-to-mobile-handoff.md). Agent làm Flutter đọc mục liên quan trước khi sửa mã và đổi trạng thái sang `✅ Đã đồng bộ` khi hoàn tất.
 
 ## Các mục bàn giao
 
-| Nghiệp vụ | Tình trạng và tài liệu |
-| --- | --- |
-| Chatbot AI | Web đã chuyển sang SSE v2, hiển thị thẻ tin và hỗ trợ tham chiếu tin. Flutter còn chờ chuyển hợp đồng API. [Bàn giao chatbot cho Flutter](CHATBOT_MOBILE_HANDOFF.md) |
-| Gửi lại tin bị từ chối | Đã triển khai backend và web. Flutter còn chờ tích hợp. Xem hợp đồng API bên dưới. |
-| Chi tiết tin của tôi | Web mở chi tiết riêng cho chủ tin từ danh sách. Flutter còn chờ tích hợp. |
+| Nghiệp vụ | Trạng thái Mobile | Tóm tắt & Tài liệu chi tiết |
+| --- | --- | --- |
+| Chatbot AI | `⏳ Chờ Mobile` | Web đã chuyển sang SSE v2, hiển thị thẻ tin và hỗ trợ tham chiếu tin. Flutter còn chờ chuyển hợp đồng API. [Bàn giao chatbot cho Flutter](CHATBOT_MOBILE_HANDOFF.md) |
+| Gửi lại tin bị từ chối | `⏳ Chờ Mobile` | Đã triển khai backend và web (`Lưu chỉnh sửa` tách với `Gửi lại để xét duyệt`). Xem mục [Gửi lại tin bị từ chối](#gửi-lại-tin-bị-từ-chối) bên dưới. |
+| Chi tiết tin của tôi | `⏳ Chờ Mobile` | Web mở chi tiết riêng cho chủ tin (`/seller/properties/{id}`) qua `GET /api/secure/properties/{id}/mine`. Xem mục [Chi tiết tin của tôi](#chi-tiết-tin-của-tôi). |
+| Liên hệ hỗ trợ | `⏳ Chờ Mobile` | Chân trang web & FAQ dùng `support@nhtr.id.vn` và số `0967 294 349`. Xem mục [Liên hệ hỗ trợ](#liên-hệ-hỗ-trợ). |
+| Thứ tự danh sách tin | `⏳ Chờ Mobile` | `GET /api/secure/properties` xếp theo thời điểm sửa mới nhất; `GET /api/properties` xếp theo ID giảm dần. Flutter giữ nguyên thứ tự trả về từ API. |
+| Điều hướng form duyệt Admin | `➖ Chỉ Web / Admin` | Nút **Lưu bài đăng** ở trang quản trị SSR đưa về `/admin/properties-list` khi thành công, giữ form khi lỗi `409`. Không ảnh hưởng Flutter. |
 
 Danh sách **Tin đăng của tôi** từ `GET /api/secure/properties` trả tin theo thời gian chỉnh sửa mới nhất trước, cả khi có và không có phân trang. Tin chưa chỉnh sửa dùng ngày đăng. Nếu trùng thời điểm, ID lớn hơn đứng trước. API công khai `GET /api/properties` dùng cho trang chủ trả tin đã công khai theo ID giảm dần. Flutter có thể giữ thứ tự trả về từ hai API, kể cả khi ghép các trang.
 
@@ -53,9 +57,13 @@ Tệp đối chiếu web và backend gồm [màn hình sửa tin](../../real_est
 
 Kiểm tra đã đạt gồm build/lint web, luồng lưu và gửi lại trên Edge với API giả lập, cùng kiểm thử backend cho quyền chủ tin, gửi lại trùng, phiên xét duyệt cũ và email từ chối vòng thứ hai. Kiểm thử xác nhận email được ghi vào outbox. Chưa gửi email thật cho admin trong lần kiểm tra này.
 
-## Nội dung cho mỗi mục
+## Quy chuẩn ghi nhận cho mỗi mục mới
 
-- Ngày cập nhật, tên nghiệp vụ, màn hình hoặc luồng liên quan.
-- Hành vi đã triển khai trên web, gồm quyền, trạng thái và các trường hợp lỗi có liên quan.
-- API, dữ liệu hoặc tệp mã cần đối chiếu.
-- Việc cần thực hiện ở Flutter và kết quả kiểm tra ở từng nền tảng.
+Tuân thủ biểu mẫu đầy đủ tại [.agents/skills/web-to-mobile-handoff/SKILL.md](../../.agents/skills/web-to-mobile-handoff/SKILL.md), gồm 6 ý chính:
+1. **Ngày & Phạm vi**: Ngày cập nhật, trạng thái Mobile (`⏳ Chờ Mobile` / `➖ Chỉ Web / Admin`), tên nghiệp vụ, màn hình/route Web.
+2. **Hành vi & Quy tắc nghiệp vụ**: Quyền, chuyển đổi trạng thái, validation và các trường hợp lỗi (`401`, `403`, `404`, `409`, mất mạng, hủy yêu cầu).
+3. **Hợp đồng API / Dữ liệu**: Endpoint, method/SSE/STOMP, request query/body, cấu trúc response DTO hoặc `ProblemDetail`.
+4. **Tệp tham chiếu**: Liên kết tới tệp Web và Backend/AI vừa sửa.
+5. **Việc cần thực hiện ở Flutter**: Tệp hiện tại trong `real_estate_frontend-mobile/lib/...` và hướng đặt vào kiến trúc mới (`ApiClient` + `Repository` + `entities/` + State Controller, không thêm vào `lib/mixin/api/`).
+6. **Kết quả kiểm tra**: Ghi rõ kết quả `build`, `lint` và kịch bản kiểm thử đã chạy / chưa chạy.
+- *Lưu ý*: Với luồng lớn hoặc refactor kiến trúc lớn, tạo tệp riêng `docs/handoffs/<TEN_NGHIEP_VU>_MOBILE_HANDOFF.md` rồi dẫn link vào bảng **Các mục bàn giao** ở đầu tệp này.
